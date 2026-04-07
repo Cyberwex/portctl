@@ -1,0 +1,35 @@
+#!/bin/sh
+# portctl pre-commit hook
+# Copy to .git/hooks/pre-commit or run `make hooks`
+
+set -e
+
+echo "Running pre-commit checks..."
+
+# Format
+echo "  gofmt..."
+UNFORMATTED=$(gofmt -l . 2>&1 | grep -v vendor || true)
+if [ -n "$UNFORMATTED" ]; then
+    echo "ERROR: unformatted files:"
+    echo "$UNFORMATTED"
+    echo "Run: make fmt"
+    exit 1
+fi
+
+# Vet
+echo "  go vet..."
+go vet ./...
+
+# Lint (if installed)
+if command -v golangci-lint >/dev/null 2>&1; then
+    echo "  golangci-lint..."
+    golangci-lint run --fast ./...
+else
+    echo "  golangci-lint not found, skipping (install: brew install golangci-lint)"
+fi
+
+# Tests
+echo "  tests..."
+go test -short -count=1 ./...
+
+echo "All checks passed."

@@ -1,0 +1,97 @@
+version: 2
+
+project_name: portctl
+
+before:
+  hooks:
+    - go mod tidy
+    - go generate ./...
+
+builds:
+  - id: portctl
+    main: ./cmd/portctl
+    binary: portctl
+    env:
+      - CGO_ENABLED=0
+    goos:
+      - linux
+      - darwin
+    goarch:
+      - amd64
+      - arm64
+    ldflags:
+      - -s -w
+      - -X github.com/Cyberwex/portctl/cmd/portctl.version={{.Version}}
+      - -X github.com/Cyberwex/portctl/cmd/portctl.commit={{.Commit}}
+      - -X github.com/Cyberwex/portctl/cmd/portctl.buildDate={{.Date}}
+
+archives:
+  - id: default
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - README.md
+      - LICENSE
+      - CHANGELOG.md
+
+checksum:
+  name_template: "checksums.txt"
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^ci:"
+      - "^chore:"
+
+brews:
+  - repository:
+      owner: Cyberwex
+      name: homebrew-tap
+      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
+    directory: Formula
+    homepage: "https://github.com/Cyberwex/portctl"
+    description: "Never google 'kill process on port' again. Universal port & process manager for developers."
+    license: "MIT"
+    test: |
+      system "#{bin}/portctl", "version"
+    install: |
+      bin.install "portctl"
+      bash_completion.install "completions/portctl.bash" => "portctl"
+      zsh_completion.install "completions/_portctl"
+      fish_completion.install "completions/portctl.fish"
+
+release:
+  github:
+    owner: Cyberwex
+    name: portctl
+  draft: false
+  prerelease: auto
+  name_template: "v{{ .Version }}"
+  header: |
+    ## What's Changed
+
+    See the [CHANGELOG](https://github.com/Cyberwex/portctl/blob/main/CHANGELOG.md) for details.
+  footer: |
+    ## Installation
+
+    ```bash
+    # Homebrew
+    brew install Cyberwex/tap/portctl
+
+    # Go
+    go install github.com/Cyberwex/portctl@v{{ .Version }}
+
+    # Script
+    curl -sSfL https://raw.githubusercontent.com/Cyberwex/portctl/main/scripts/install.sh | sh
+    ```

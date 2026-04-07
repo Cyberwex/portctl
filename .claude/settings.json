@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sed -i 's/owner:.*owner/owner: Cyberwex/g' .goreleaser.yml)",
+      "Bash(sed -i 's/- owner.*# replace with your GitHub username/- Cyberwex/g' .github/dependabot.yml)",
+      "Bash(sed -i 's|module github.com/owner/portctl|module github.com/Cyberwex/portctl|g' go.mod)",
+      "Bash(sed -i 's|{owner}|Cyberwex|g' CLAUDE.md)",
+      "Bash(go vet:*)",
+      "Bash(gofmt -w cmd/portctl/watch.go internal/output/detail.go internal/tui/app.go internal/tui/table.go internal/tui/tui_test.go)",
+      "Bash(~/go/bin/fieldalignment -fix ./internal/docker/client.go)",
+      "Bash(./bin/portctl doctor:*)"
+    ]
+  }
+}
