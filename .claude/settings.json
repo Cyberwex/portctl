@@ -8,7 +8,8 @@
       "Bash(go vet:*)",
       "Bash(gofmt -w cmd/portctl/watch.go internal/output/detail.go internal/tui/app.go internal/tui/table.go internal/tui/tui_test.go)",
       "Bash(~/go/bin/fieldalignment -fix ./internal/docker/client.go)",
-      "Bash(./bin/portctl doctor:*)"
+      "Bash(./bin/portctl doctor:*)",
+      "Bash(make build:*)"
     ]
   }
 }
